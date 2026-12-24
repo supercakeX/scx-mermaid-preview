@@ -6,11 +6,11 @@
   "version": "2.2.3",
   "publisher": "supercakeX",
   "bugs": {
-    "url": "https://github.com/vstirbu/vscode-mermaid-preview/issues"
+    "url": "https://github.com/supercakeX/scx-mermaid-preview/issues"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/vstirbu/vscode-mermaid-preview.git"
+    "url": "https://github.com/supercakeX/scx-mermaid-preview.git"
   },
   "icon": "images/favicon.png",
   "galleryBanner": {
