@@ -6,6 +6,7 @@ import { isPreviewTelemetryEnabled } from "./settings";
 /** Where the user started the action.
  *  commandPalette     — Command Palette (Preview Diagram / Create Diagram)
  *  contextMenu        — right-click in the editor (Preview Diagram)
+ *  editorTitle        — the Preview button in the editor title bar
  *  sidebar            — Open preview or the Chart call to action on the sidebar
  *  markdownCodeBlock  — a mermaid block in Markdown, via the Edit Diagram CodeLens
  *                       or the VS Code Markdown preview
@@ -14,6 +15,7 @@ import { isPreviewTelemetryEnabled } from "./settings";
 export type PreviewEntryPoint =
   | "commandPalette"
   | "contextMenu"
+  | "editorTitle"
   | "featureMovedPopup"
   | "markdownCodeBlock"
   | "sidebar";

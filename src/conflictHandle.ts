@@ -1,87 +1,39 @@
 import * as vscode from "vscode";
 
 export const MERMAID_CHART_EXTENSION_ID = "MermaidChart.vscode-mermaid-chart";
-export const THIS_EXTENSION_ID = "vstirbu.vscode-mermaid-preview";
-export const IS_ACTIVE_CONTEXT_KEY = "mermaidPreview:isActive";
+export const THIS_EXTENSION_ID = "supercakeX.scx-mermaid-preview";
+export const IS_ACTIVE_CONTEXT_KEY = "scxMermaidPreview:isActive";
 
 /**
- * Preview owns UI when Chart is absent, or Chart is present but the user is signed out.
- * Chart owns UI when the user is signed into Mermaid Chart (PLUG-145).
- * Activity-bar icons stay visible either way; this only gates commands/menus.
+ * SCX fork policy: this extension always owns its own UI.
+ *
+ * Upstream hands all menus and commands over to the official Mermaid Chart
+ * extension when that extension is installed and signed in, which made this
+ * fork's icon and commands disappear. This fork has its own extension id,
+ * commands, views and context keys, so it stays active alongside the official
+ * extensions and never depends on their sign-in state.
  */
 export async function shouldPreviewOwnUi(): Promise<boolean> {
-  const chartExt = vscode.extensions.getExtension(MERMAID_CHART_EXTENSION_ID);
-  if (!chartExt) {
-    return true;
-  }
-
-  try {
-    if (!chartExt.isActive) {
-      await chartExt.activate();
-    }
-  } catch {
-    return true;
-  }
-
-  return !isChartSignedInSync();
+  return true;
 }
 
-/** Updates `mermaidPreview:isActive` for sidebar/menus/command visibility. */
+/** Updates the fork's context key for sidebar/menus/command visibility. */
 export async function syncPreviewActiveContext(): Promise<boolean> {
-  const ownUi = await shouldPreviewOwnUi();
-  await vscode.commands.executeCommand("setContext", IS_ACTIVE_CONTEXT_KEY, ownUi);
-  return ownUi;
-}
-
-/** Chart's activate export; silent getSession cannot see another extension's session. */
-export function isChartSignedInSync(): boolean {
-  const chartExt = vscode.extensions.getExtension(MERMAID_CHART_EXTENSION_ID);
-  if (!chartExt?.isActive) {
-    return false;
-  }
-  const exported = (chartExt.exports as { isSignedIn?: () => boolean } | undefined)?.isSignedIn;
-  return typeof exported === "function" && !!exported();
+  await vscode.commands.executeCommand("setContext", IS_ACTIVE_CONTEXT_KEY, true);
+  return true;
 }
 
 export function shouldPreviewHandleMarkdownPreview(): boolean {
-  return !isChartSignedInSync();
+  return true;
 }
 
-type ChartExports = {
-  isSignedIn?: () => boolean;
-  onDidChangeSignIn?: vscode.Event<boolean>;
-};
-
-let chartSignInSub: vscode.Disposable | undefined;
-
-/** Listen for Chart's post-update sign-in event so menus track login live, not only on reload. */
-export async function bindChartSignInListener(
-  context: vscode.ExtensionContext,
-  onChange: () => void | Promise<void>,
+/**
+ * Kept as a no-op so the fork never activates or observes the official
+ * Mermaid Chart extension. Its sign-in state must not affect this extension.
+ */
+export function bindChartSignInListener(
+  _context: vscode.ExtensionContext,
+  _onChange: () => void | Promise<void>,
 ): Promise<void> {
-  chartSignInSub?.dispose();
-  chartSignInSub = undefined;
-
-  const chartExt = vscode.extensions.getExtension(MERMAID_CHART_EXTENSION_ID);
-  if (!chartExt) {
-    return;
-  }
-
-  try {
-    if (!chartExt.isActive) {
-      await chartExt.activate();
-    }
-  } catch {
-    return;
-  }
-
-  const onDidChangeSignIn = (chartExt.exports as ChartExports | undefined)?.onDidChangeSignIn;
-  if (typeof onDidChangeSignIn !== "function") {
-    return;
-  }
-
-  chartSignInSub = onDidChangeSignIn(() => {
-    void Promise.resolve(onChange());
-  });
-  context.subscriptions.push(chartSignInSub);
+  return Promise.resolve();
 }

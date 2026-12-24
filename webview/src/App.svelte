@@ -1,7 +1,7 @@
 <script lang="ts">
   import mermaid from '@mermaid-chart/mermaid';
   import Panzoom from '@panzoom/panzoom';
-  import { onMount } from 'svelte';
+  import { onMount, onDestroy } from 'svelte';
   import layouts from '@mermaid-chart/layout-elk';
   import { vscode } from './utility/vscode'
   import ErrorMessage from './ErrorMessage.svelte';
@@ -30,6 +30,110 @@
     mouseDown: null,
     mouseUp: null,
     mouseLeave: null
+  }
+
+  // Middle-button panning is handled separately from Panzoom's built-in pan so that it
+  // works at any time, even when the toolbar's Pan mode is off.
+  let middlePan: { pointerId: number; startX: number; startY: number; startPan: { x: number; y: number } } | null = null;
+  let isMiddlePanning = false;
+  let diagramElement: HTMLElement | null = null;
+
+  function preventMiddleButtonDefault(event: MouseEvent) {
+    // Stop the browser's middle-click autoscroll/paste affordances.
+    if (event.button === 1) {
+      event.preventDefault();
+    }
+  }
+
+  function startMiddlePan(event: PointerEvent) {
+    if (event.button !== 1 || !panzoomInstance) {
+      return;
+    }
+    const element = event.currentTarget as HTMLElement;
+
+    // Keep Panzoom from also treating this press as one of its own (left-button) drags.
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    middlePan = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      startPan: panzoomInstance.getPan(),
+    };
+    isMiddlePanning = true;
+    try {
+      element.setPointerCapture(event.pointerId);
+    } catch {
+      // Pointer capture is best effort; the window listeners still end the drag.
+    }
+    updateCursorStyle();
+  }
+
+  function moveMiddlePan(event: PointerEvent) {
+    if (!middlePan || event.pointerId !== middlePan.pointerId || !panzoomInstance) {
+      return;
+    }
+    event.preventDefault();
+    const scale = panzoomInstance.getScale() || 1;
+    // "disablePan: false" here only applies to this pan call, so a middle-button drag
+    // can move the diagram even while Pan mode (and therefore Panzoom's own pan) is off.
+    // Skip Panzoom's "outside" containment as well: at the default fit-to-view zoom the
+    // diagram is exactly as large as its container, so containment would otherwise clamp
+    // a middle-button drag to (almost) zero and it would feel like nothing can be moved.
+    panzoomInstance.pan(
+      middlePan.startPan.x + (event.clientX - middlePan.startX) / scale,
+      middlePan.startPan.y + (event.clientY - middlePan.startY) / scale,
+      { animate: false, disablePan: false, contain: false }
+    );
+  }
+
+  function endMiddlePan(event?: PointerEvent) {
+    if (!middlePan || (event && event.pointerId !== middlePan.pointerId)) {
+      return;
+    }
+    const pointerId = middlePan.pointerId;
+    middlePan = null;
+    isMiddlePanning = false;
+    if (diagramElement?.hasPointerCapture?.(pointerId)) {
+      try {
+        diagramElement.releasePointerCapture(pointerId);
+      } catch {
+        // The pointer may already have been released by the browser.
+      }
+    }
+    updateCursorStyle();
+  }
+
+  function bindMiddlePan(element: HTMLElement | null) {
+    if (!element) {
+      return;
+    }
+    diagramElement = element;
+    // Use capture on the diagram so middle-button presses never reach Panzoom's own
+    // pointerdown handler or start native autoscroll.
+    element.addEventListener("pointerdown", startMiddlePan, { capture: true });
+    element.addEventListener("mousedown", preventMiddleButtonDefault);
+    element.addEventListener("auxclick", preventMiddleButtonDefault);
+    element.addEventListener("lostpointercapture", endMiddlePan);
+    window.addEventListener("pointermove", moveMiddlePan, { passive: false });
+    window.addEventListener("pointerup", endMiddlePan);
+    window.addEventListener("pointercancel", endMiddlePan);
+    window.addEventListener("blur", endMiddlePan);
+  }
+
+  function unbindMiddlePan() {
+    if (diagramElement) {
+      diagramElement.removeEventListener("pointerdown", startMiddlePan, { capture: true });
+      diagramElement.removeEventListener("mousedown", preventMiddleButtonDefault);
+      diagramElement.removeEventListener("auxclick", preventMiddleButtonDefault);
+      diagramElement.removeEventListener("lostpointercapture", endMiddlePan);
+      diagramElement = null;
+    }
+    window.removeEventListener("pointermove", moveMiddlePan);
+    window.removeEventListener("pointerup", endMiddlePan);
+    window.removeEventListener("pointercancel", endMiddlePan);
+    window.removeEventListener("blur", endMiddlePan);
   }
 
     async function initializeMermaid() {
@@ -241,7 +345,7 @@
   function updateCursorStyle() {
     const element = document.getElementById("mermaid-diagram");
     if (element) {
-      element.style.cursor = panEnabled ? `grab` : 'default';
+      element.style.cursor = isMiddlePanning ? 'grabbing' : panEnabled ? `grab` : 'default';
     }
   }
   function updateZoomLevel() {
@@ -292,6 +396,7 @@
   });
 
   onMount(async () => {
+    bindMiddlePan(document.getElementById("mermaid-diagram"));
     const appElement = document.getElementById("app");
     const initialContent = appElement?.dataset.initialContent;
     const currentTheme = appElement?.dataset.currentTheme;
@@ -303,6 +408,11 @@
       renderDiagram();
       updateZoomLevel();
     }
+  });
+
+  onDestroy(() => {
+    endMiddlePan();
+    unbindMiddlePan();
   });
 </script>
 

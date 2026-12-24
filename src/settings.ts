@@ -7,11 +7,11 @@ export const showFeaturePopupsSetting = `${configSection}.showFeaturePopups`;
 
 export function isPreviewTelemetryEnabled(): boolean {
   return vscode.env.isTelemetryEnabled &&
-    vscode.workspace.getConfiguration(configSection).get<boolean>("enableTelemetry", true);
+    vscode.workspace.getConfiguration(configSection).get<boolean>("enableTelemetry", false);
 }
 
 export function shouldShowFeaturePopups(): boolean {
-  return vscode.workspace.getConfiguration(configSection).get<boolean>("showFeaturePopups", true);
+  return vscode.workspace.getConfiguration(configSection).get<boolean>("showFeaturePopups", false);
 }
 
 // Passing undefined clears the override so the setting falls back to its default.

@@ -33,7 +33,7 @@ export class MermaidChartCodeLensProvider implements vscode.CodeLensProvider {
       (token) =>
         new vscode.CodeLens(token.range, {
           title: "Edit Diagram",
-          command: "preview.mermaid.editAuxFile",
+          command: "scxMermaidPreview.editAuxFile",
           arguments: [token.uri, token.range],
         }),
     );

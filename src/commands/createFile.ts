@@ -78,7 +78,7 @@ export function getPreview(entryPoint: PreviewEntryPoint = "commandPalette") {
       !document.fileName.endsWith(".mmd") && 
       !document.fileName.endsWith(".mermaid") && 
       !document.languageId.startsWith('mermaid')) {
-    vscode.window.showErrorMessage("Mermaid Preview is only available for mermaid files.");
+    vscode.window.showErrorMessage("SCX Mermaid Preview is only available for mermaid files.");
     return;
   }
   PreviewPanel.createOrShow(document, entryPoint);

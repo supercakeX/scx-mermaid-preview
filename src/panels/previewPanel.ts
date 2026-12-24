@@ -68,7 +68,7 @@ export class PreviewPanel {
 
     const panel = vscode.window.createWebviewPanel(
       "mermaidPreview",
-      "Mermaid Preview",
+      "SCX Mermaid Preview",
       vscode.ViewColumn.Beside,
       { enableScripts: true }
     );

@@ -22,7 +22,6 @@ import { injectMermaidTheme } from "./previewmarkdown/themeing";
 import { extendMarkdownItWithMermaid } from "./previewmarkdown/shared-md-mermaid";
 import { bindChartSignInListener, syncPreviewActiveContext, MERMAID_CHART_EXTENSION_ID, shouldPreviewHandleMarkdownPreview } from "./conflictHandle";
 import { clearTmLanguageCache } from "./syntaxHighlighter";
-import { MermaidWebviewProvider } from "./panels/sidebarPanel";
 import { shouldShowFeaturePopups } from "./settings";
 import { showWhatsNew } from "./whatsNew";
 
@@ -102,7 +101,7 @@ async function showMovedFeaturePopup(context: vscode.ExtensionContext) {
 
   if (choice === "Get the extension") {
     await vscode.commands.executeCommand(
-      "preview.mermaidChart.getChartExtension",
+      "scxMermaidPreview.getChartExtension",
       "featureMovedPopup"
     );
     return;
@@ -120,7 +119,7 @@ async function showMovedFeaturePopup(context: vscode.ExtensionContext) {
 }
 
 export async function activate(context: vscode.ExtensionContext) {
-  // Full activate always: visibility is toggled via mermaidPreview:isActive
+  // Full activate always: visibility is toggled via scxMermaidPreview:isActive
   // (Preview when Chart absent or Chart signed out; Chart when signed in).
   let codeLensProvider: MermaidChartCodeLensProvider | undefined;
 
@@ -141,61 +140,47 @@ export async function activate(context: vscode.ExtensionContext) {
   );
 
   context.subscriptions.push(
-    vscode.commands.registerCommand("preview.mermaidChart.preview", () =>
+    vscode.commands.registerCommand("scxMermaidPreview.preview", () =>
       getPreview("commandPalette"),
     ),
     // VS Code does not tell a handler which menu invoked it, so the editor context menu
     // gets its own command id purely to keep the two entry points apart in analytics.
     vscode.commands.registerCommand(
-      "preview.mermaidChart.previewFromContextMenu",
+      "scxMermaidPreview.previewFromContextMenu",
       () => getPreview("contextMenu"),
+    ),
+    // The Preview button in the editor title bar (next to VS Code's Open Changes action).
+    vscode.commands.registerCommand(
+      "scxMermaidPreview.previewFromEditorTitle",
+      () => getPreview("editorTitle"),
     ),
   );
 
-  const mermaidWebviewProvider = new MermaidWebviewProvider(context);
+  // Internal command used by the moved-feature notification to open the official extension.
   context.subscriptions.push(
-    vscode.window.registerWebviewViewProvider("preview_mermaidWebview", mermaidWebviewProvider),
-    vscode.commands.registerCommand("preview.mermaidChart.reloadSidebar", () =>
-      mermaidWebviewProvider.refresh()
-    ),
-    // Shared by the sidebar call to action and the moved-feature notification, so both
-    // record the same event and land on the same Marketplace search.
     vscode.commands.registerCommand(
-      "preview.mermaidChart.getChartExtension",
-      async (entryPoint: PreviewEntryPoint = "sidebar") => {
+      "scxMermaidPreview.getChartExtension",
+      async (entryPoint: PreviewEntryPoint = "featureMovedPopup") => {
         analytics.trackInstallationClick(entryPoint);
         await vscode.commands.executeCommand(
           "workbench.extensions.search",
           `@id:${MERMAID_CHART_EXTENSION_ID}`
         );
       }
-    ),
-    vscode.commands.registerCommand("preview.mermaidChart.openSettings", () => {
-      mermaidWebviewProvider.toggleView("settings");
-    }),
-    vscode.commands.registerCommand("preview.mermaidChart.openFeedback", () => {
-      mermaidWebviewProvider.toggleView("feedback");
-    }),
-    // Selected-state twins: same toggle, shown by package.json when their section is open.
-    vscode.commands.registerCommand("preview.mermaidChart.openSettingsActive", () => {
-      mermaidWebviewProvider.toggleView("settings");
-    }),
-    vscode.commands.registerCommand("preview.mermaidChart.openFeedbackActive", () => {
-      mermaidWebviewProvider.toggleView("feedback");
-    })
+    )
   );
 
   context.subscriptions.push(
     vscode.commands.registerCommand(
-      "preview.mermaidChart.syncDiagramWithMermaid",
+      "scxMermaidPreview.syncDiagramWithMermaid",
       () => showMovedFeaturePopup(context)
     ),
     vscode.commands.registerCommand(
-      "preview.mermaidChart.connectDiagramToMermaidChart",
+      "scxMermaidPreview.connectDiagramToMermaidChart",
       () => showMovedFeaturePopup(context)
     ),
     vscode.commands.registerCommand(
-      "preview.mermaidChart.insertUuidIntoEditor",
+      "scxMermaidPreview.insertUuidIntoEditor",
       () => showMovedFeaturePopup(context)
     )
   );
@@ -258,7 +243,7 @@ export async function activate(context: vscode.ExtensionContext) {
 
   updateMermaidChartTokenHighlighting();
 
-  vscode.commands.registerCommand('preview.mermaidChart.createMermaidFile', async (entryPoint?: "sidebar") => {
+  vscode.commands.registerCommand('scxMermaidPreview.createMermaidFile', async (entryPoint?: "sidebar") => {
     await createMermaidFile(null, {
       creationMethod: entryPoint === "sidebar" ? "sidebarAdd" : "command",
       entryPoint: entryPoint ?? "commandPalette",
@@ -266,7 +251,7 @@ export async function activate(context: vscode.ExtensionContext) {
   });
 
 context.subscriptions.push(
-  vscode.commands.registerCommand('preview.mermaid.editAuxFile', async (uri: vscode.Uri, range: vscode.Range) => {
+  vscode.commands.registerCommand('scxMermaidPreview.editAuxFile', async (uri: vscode.Uri, range: vscode.Range) => {
     try {
       const document = await vscode.workspace.openTextDocument(uri);
       const content = document.getText();
@@ -293,7 +278,7 @@ context.subscriptions.push(
 );
 
   context.subscriptions.push(
-    vscode.commands.registerCommand("preview.mermaidChart.diagramHelp", async() => {
+    vscode.commands.registerCommand("scxMermaidPreview.diagramHelp", async() => {
       const activeEditor = await vscode.window.activeTextEditor;
       let helpUrl = 'https://mermaid.js.org/intro/';
       
