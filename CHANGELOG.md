@@ -4,7 +4,7 @@
 ### 2.2.3 - 2026-12-24 (SCX fork)
 - Forked to the independent extension identity `supercakeX.scx-mermaid-preview` (**SCX Mermaid Preview**) so VS Code no longer treats it as the official `vstirbu.vscode-mermaid-preview` extension.
 - Renamed commands, the sidebar view/container IDs and context keys to a dedicated `scxMermaidPreview` namespace so they do not collide with official extensions.
-- Added an editor-title preview icon (`$(open-preview)`) for `.mmd` / `.mermaid` files, placed next to VS Code's Open Changes action and labelled "SCX Mermaid Preview: Open Preview to the Side".
+- Added a custom gray-white editor-title preview icon with a small "fork" badge for `.mmd` / `.mermaid` files, placed next to VS Code's Open Changes action and labelled "SCX Mermaid Preview: Open Preview to the Side".
 - Added middle-mouse-button panning in the preview webview. It works at any zoom and whether Pan mode is on or off.
 - The fork is now independent of the official Mermaid Chart extension's sign-in state: it always shows its own UI and never activates or follows that extension.
 - Removed the upstream activity-bar sidebar (home, settings and feedback webview), its contributed view/container and its sidebar-only commands. Previews open from the editor-title icon, editor context menu or Command Palette.

@@ -735,7 +735,7 @@
       {
         "command": "scxMermaidPreview.previewFromEditorTitle",
         "title": "SCX Mermaid Preview: Open Preview to the Side",
-        "icon": "$(open-preview)",
+        "icon": "images/icons/preview-fork.svg",
         "category": "SCX Mermaid Preview",
         "when": "scxMermaidPreview:isActive"
       },
