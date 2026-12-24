@@ -12,7 +12,7 @@
     "type": "git",
     "url": "https://github.com/supercakeX/scx-mermaid-preview.git"
   },
-  "icon": "images/favicon.png",
+  "icon": "images/scx-mermaid-preview-logo.png",
   "galleryBanner": {
     "color": "#5c2d91",
     "theme": "dark"

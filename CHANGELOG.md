@@ -2,6 +2,7 @@
 
 
 ### 2.2.3 - 2026-12-24 (SCX fork)
+- Added a gray-white SCX fork plugin logo with a "fork" wordmark in the lower-right corner (`images/scx-mermaid-preview-logo.png`) and made it the extension icon.
 - Forked to the independent extension identity `supercakeX.scx-mermaid-preview` (**SCX Mermaid Preview**) so VS Code no longer treats it as the official `vstirbu.vscode-mermaid-preview` extension.
 - Renamed commands, the sidebar view/container IDs and context keys to a dedicated `scxMermaidPreview` namespace so they do not collide with official extensions.
 - Added an editor-title preview icon (`$(open-preview)`) for `.mmd` / `.mermaid` files, placed next to VS Code's Open Changes action and labelled "SCX Mermaid Preview: Open Preview to the Side".
